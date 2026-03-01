@@ -1,0 +1,2134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Budget Overview – Marketing Intelligence</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      /* ── SLDS 2 global design tokens ── */
+
+      /* Brand */
+      --slds-g-color-brand-base-10:  #001639;
+      --slds-g-color-brand-base-20:  #032d60;
+      --slds-g-color-brand-base-30:  #0b5cab;
+      --slds-g-color-brand-base-60:  #0176d3;
+      --slds-g-color-brand-base-70:  #1b96ff;
+      --slds-g-color-brand-base-90:  #aacbff;
+      --slds-g-color-brand-base-95:  #d8e9ff;
+
+      /* Neutral */
+      --slds-g-color-neutral-base-10: #181818;
+      --slds-g-color-neutral-base-30: #3e3e3c;
+      --slds-g-color-neutral-base-50: #706e6b;
+      --slds-g-color-neutral-base-70: #939291;
+      --slds-g-color-neutral-base-80: #b0adab;
+      --slds-g-color-neutral-base-90: #c9c7c5;
+      --slds-g-color-neutral-base-95: #f3f2f2;
+      --slds-g-color-neutral-base-100: #ffffff;
+
+      /* Border */
+      --slds-g-color-border-base-1: #e5e4e2;
+      --slds-g-color-border-base-2: #c9c7c5;
+      --slds-g-color-border-base-4: #939291;
+
+      /* Feedback */
+      --slds-g-color-success-base-50: #2e844a;
+      --slds-g-color-error-base-40:   #ba0517;
+      --slds-g-color-error-base-50:   #ea001e;
+
+      /* Spacing */
+      --slds-g-spacing-1: 0.25rem;   /* 4px  */
+      --slds-g-spacing-2: 0.5rem;    /* 8px  */
+      --slds-g-spacing-3: 0.75rem;   /* 12px */
+      --slds-g-spacing-4: 1rem;      /* 16px */
+      --slds-g-spacing-6: 1.5rem;    /* 24px */
+      --slds-g-spacing-8: 2rem;      /* 32px */
+
+      /* Border radius */
+      --slds-g-radius-border-1: 0.125rem;  /* 2px  */
+      --slds-g-radius-border-2: 0.25rem;   /* 4px  */
+      --slds-g-radius-border-4: 1.25rem;   /* 20px */
+      --slds-g-radius-border-circle: 50%;
+      --slds-g-radius-border-pill: 999px;
+
+      /* Typography */
+      --slds-g-font-family-sans: 'Salesforce Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --slds-g-font-scale-neg-2: 0.6875rem; /* 11px */
+      --slds-g-font-scale-neg-1: 0.75rem;   /* 12px */
+      --slds-g-font-scale-2:     0.8125rem; /* 13px */
+      --slds-g-font-scale-4:     0.875rem;  /* 14px */
+      --slds-g-font-scale-6:     1rem;      /* 16px */
+      --slds-g-font-scale-8:     1.125rem;  /* 18px */
+
+      /* Chart (app-specific, not in base SLDS) */
+      --chart-budget: #5eb8f5;
+      --chart-spend:  #ba01ff;
+    }
+
+    body {
+      font-family: var(--slds-g-font-family-sans);
+      font-size: 13px;
+      color: var(--slds-g-color-neutral-base-10);
+      background: #f3f2f2;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* ── Global Header ──────────────────────────────────────────── */
+    .global-header {
+      height: 52px;
+      background: #fff;
+      border-bottom: 1px solid var(--slds-g-color-border-base-1);
+      display: flex;
+      align-items: center;
+      padding: 0 16px;
+      gap: 12px;
+      flex-shrink: 0;
+      z-index: 100;
+    }
+
+    .gh-grid-icon {
+      width: 20px; height: 20px;
+      display: flex; flex-direction: column; flex-wrap: wrap; gap: 2px;
+      cursor: pointer; flex-shrink: 0;
+    }
+    .gh-grid-icon span {
+      width: 5px; height: 5px;
+      background: var(--slds-g-color-neutral-base-50);
+      border-radius: 1px;
+      display: block;
+    }
+
+    .gh-logo {
+      width: 32px; height: 32px; flex-shrink: 0;
+    }
+
+    .gh-app-name {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--slds-g-color-neutral-base-10);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .gh-search {
+      flex: 1;
+      max-width: 480px;
+      margin: 0 auto;
+      position: relative;
+    }
+
+    .gh-search input {
+      width: 100%;
+      height: 32px;
+      border: 1px solid var(--slds-g-color-border-base-1);
+      border-radius: 4px;
+      padding: 0 12px 0 34px;
+      font-size: 13px;
+      background: #fafaf9;
+      color: var(--slds-g-color-neutral-base-10);
+      outline: none;
+    }
+    .gh-search input:focus { border-color: var(--slds-g-color-brand-base-60); background: #fff; }
+    .gh-search svg {
+      position: absolute; left: 10px; top: 50%; transform: translateY(-50%);
+      color: var(--slds-g-color-neutral-base-50);
+    }
+
+    .gh-actions {
+      display: flex; align-items: center; gap: 8px; margin-left: auto;
+    }
+    .gh-actions button {
+      width: 32px; height: 32px;
+      border: none; background: transparent; cursor: pointer;
+      border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      color: var(--slds-g-color-neutral-base-50);
+      transition: background 0.15s;
+    }
+    .gh-actions button:hover { background: var(--slds-g-color-neutral-base-95); }
+
+    .gh-avatar {
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      display: flex; align-items: center; justify-content: center;
+      color: #fff; font-size: 11px; font-weight: 600;
+      cursor: pointer; flex-shrink: 0;
+    }
+
+    /* ── App Navigation ─────────────────────────────────────────── */
+    .app-nav {
+      height: 44px;
+      background: #fff;
+      border-bottom: 1px solid var(--slds-g-color-border-base-1);
+      display: flex;
+      align-items: stretch;
+      padding: 0 16px;
+      flex-shrink: 0;
+      gap: 0;
+    }
+
+    .app-nav a {
+      display: flex; align-items: center;
+      padding: 0 16px;
+      font-size: 13px;
+      color: var(--slds-g-color-neutral-base-50);
+      text-decoration: none;
+      border-bottom: 2px solid transparent;
+      transition: color 0.15s, border-color 0.15s;
+      white-space: nowrap;
+    }
+    .app-nav a:hover { color: var(--slds-g-color-neutral-base-10); }
+    .app-nav a.active {
+      color: var(--slds-g-color-brand-base-60);
+      border-bottom-color: var(--slds-g-color-brand-base-60);
+      font-weight: 600;
+    }
+
+    /* ── Body layout ────────────────────────────────────────────── */
+    .app-body {
+      display: flex;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    /* ── Left Sidebar (Figma 605:203748) ───────────────────────── */
+    .sidebar {
+      width: 280px;
+      flex-shrink: 0;
+      background: #f3f2f2;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+    }
+
+    /* White rounded card that wraps all sidebar content */
+    .sidebar-card {
+      background: #fff;
+      border-radius: 20px;
+      padding: 12px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      min-height: 0;
+    }
+
+    .sidebar-search { margin-bottom: 0; }
+    .sidebar-search input {
+      width: 100%;
+      height: 32px;
+      border: 1px solid var(--slds-g-color-border-base-1);
+      border-radius: 4px;
+      padding: 0 10px 0 30px;
+      font-size: 13px;
+      background: #fafaf9;
+      color: var(--slds-g-color-neutral-base-10);
+      outline: none;
+    }
+    .sidebar-search input:focus { border-color: var(--slds-g-color-brand-base-60); }
+    .sidebar-search-wrap { position: relative; }
+    .sidebar-search-wrap svg {
+      position: absolute; left: 8px; top: 50%; transform: translateY(-50%);
+      color: var(--slds-g-color-neutral-base-50);
+    }
+
+    /* Data Space row */
+    .sidebar-data-space {
+      display: flex;
+      align-items: center;
+      padding: 14px 4px 10px;
+      gap: 0;
+    }
+    .ds-label {
+      font-size: 12px;
+      color: #03234d;
+      margin-right: 6px;
+      white-space: nowrap;
+    }
+    .ds-value {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      font-size: 13px;
+      color: #0250d9;
+      cursor: pointer;
+    }
+
+    /* Nav tree */
+    .nav-tree {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+    }
+
+    /* Base tree item */
+    .nav-item {
+      display: flex;
+      align-items: center;
+      min-height: 30px;
+      padding: 6px 8px 6px 16px;
+      cursor: pointer;
+      color: #03234d;
+      font-size: 13px;
+      line-height: 18px;
+      gap: 8px;
+      user-select: none;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: background 0.1s;
+    }
+    .nav-item:hover { background: #f3f3f3; }
+
+    /* Level-2 item — indented one level past the L1 text (16+14+8=38 → +16 = 54) */
+    .nav-item.l2 { padding-left: 54px; }
+
+    /* Selected / active item — blue left bar + tinted bg */
+    .nav-item.active {
+      background: #d6e6ff;
+      box-shadow: inset 4px 0 0 #066afe;
+      color: #03234d;
+      font-weight: 400;
+    }
+    .nav-item.active:hover { background: #c8dbff; }
+
+    /* Chevron icon container */
+    .nav-chevron {
+      width: 14px; height: 14px;
+      flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      color: #3e3e3c;
+    }
+
+    /* Horizontal separator */
+    .nav-sep {
+      height: 1px;
+      background: #c9c9c9;
+      margin: 8px 0;
+    }
+
+    /* Collections */
+    .collections-section { padding: 0; }
+    .collections-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 6px 8px 6px 16px;
+      min-height: 40px;
+    }
+    .collections-title {
+      display: flex; align-items: center; gap: 4px;
+      font-size: 14px;
+      font-weight: 590;
+      color: #03234d;
+      line-height: 19px;
+    }
+    .info-icon {
+      display: flex; align-items: center; justify-content: center;
+      width: 16px; height: 16px;
+      border-radius: 50%;
+      background: transparent; border: none;
+      cursor: pointer; color: #706e6b;
+      padding: 0;
+    }
+    .collections-add {
+      width: 20px; height: 20px;
+      border: none; background: transparent;
+      cursor: pointer; color: #0176d3;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .collections-text {
+      font-size: 13px; color: #03234d; line-height: 18px;
+      padding: 0 8px 8px 16px;
+    }
+    .collections-link { color: #0b5cab; cursor: pointer; }
+
+    /* Footer */
+    .sidebar-footer { margin-top: auto; }
+    .nav-sep-footer { height: 1px; background: #c9c9c9; margin-bottom: 4px; }
+    .tableau-next {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 6px 8px 6px 16px;
+      font-size: 13px;
+      font-weight: 590;
+      color: #066afe;
+      cursor: pointer;
+      min-height: 30px;
+    }
+
+    /* ── Main Content ───────────────────────────────────────────── */
+    .main-content {
+      flex: 1;
+      overflow: hidden;
+      padding: 0;
+      background: #f3f2f2;
+      margin: 8px 8px 8px 0;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    /* White canvas that starts below the page header */
+    .content-canvas {
+      background: #fff;
+      border-radius: 12px;
+      flex: 1;
+      overflow-y: auto;
+      min-height: 0;
+    }
+
+    /* Page Header */
+    .page-header {
+      background: transparent;
+      border-bottom: none;
+      padding: 16px 16px 0;
+    }
+
+    /* Page header row: icon+text-block on left, actions on right */
+    .page-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 51px;
+      padding-bottom: 16px;
+      gap: 12px;
+    }
+
+    /* Left section: icon sits to the left of breadcrumb+title column */
+    .page-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex: 1;
+      min-width: 0;
+    }
+
+
+    /* Column that stacks breadcrumb above title */
+    .page-title-text {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .breadcrumb {
+      display: flex; align-items: center; gap: 4px;
+      font-size: 12px;
+      color: var(--slds-g-color-neutral-base-50);
+      margin-bottom: 2px;
+    }
+    .breadcrumb a {
+      color: var(--slds-g-color-brand-base-60);
+      text-decoration: none;
+      font-size: 12px;
+      line-height: 18px;
+    }
+    .breadcrumb a:hover { text-decoration: underline; }
+    .breadcrumb span {
+      color: var(--slds-g-color-brand-base-60);
+      font-size: 12px;
+      line-height: 18px;
+    }
+    .breadcrumb svg { color: #c9c9c9; }
+
+    .page-title h1 {
+      font-size: 28px;
+      font-weight: 400;
+      color: #03234d;
+      line-height: 35px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* SLDS 2 brand button — pill, 32px height, bold label */
+    .btn-optimize {
+      display: inline-flex; align-items: center; gap: var(--slds-g-spacing-2);
+      height: 32px; padding: 0 var(--slds-g-spacing-4);
+      background: var(--slds-g-color-brand-base-60);
+      color: var(--slds-g-color-neutral-base-100);
+      border: 1px solid var(--slds-g-color-brand-base-60);
+      border-radius: var(--slds-g-radius-border-pill);
+      font-family: var(--slds-g-font-family-sans);
+      font-size: var(--slds-g-font-scale-2);
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .btn-optimize:hover {
+      background: var(--slds-g-color-brand-base-20);
+      border-color: var(--slds-g-color-brand-base-20);
+    }
+
+    /* Tabs */
+    .tabs-row {
+      display: flex; gap: 0;
+      padding: 0 16px;
+      border-bottom: 1px solid #e5e5e5;
+    }
+
+    /* SLDS 2 tabs */
+    .tab {
+      height: 40px; padding: 0 var(--slds-g-spacing-4);
+      display: flex; align-items: center;
+      font-size: var(--slds-g-font-scale-2);
+      line-height: 19px;
+      color: var(--slds-g-color-neutral-base-30);
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      transition: color 0.15s, border-color 0.15s;
+      white-space: nowrap;
+    }
+    .tab:hover { color: var(--slds-g-color-neutral-base-10); }
+    .tab.active {
+      color: var(--slds-g-color-brand-base-60);
+      border-bottom-color: var(--slds-g-color-brand-base-60);
+      font-weight: 700;
+    }
+
+    /* Content Panel */
+    .content-panel {
+      padding: 16px;
+    }
+
+    /* Filter Bar */
+    .filter-bar {
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .filter-group {
+      display: flex; flex-direction: column; gap: 2px;
+    }
+    /* SLDS 2 form-element label */
+    .filter-label {
+      font-size: var(--slds-g-font-scale-neg-2);
+      color: var(--slds-g-color-neutral-base-50);
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+    .filter-label::before { content: '* '; color: var(--slds-g-color-error-base-40); }
+
+    /* SLDS 2 combobox / select */
+    .filter-select {
+      height: 32px;
+      border: 1px solid var(--slds-g-color-border-base-2);
+      border-radius: var(--slds-g-radius-border-2);
+      padding: 0 28px 0 10px;
+      font-size: var(--slds-g-font-scale-2);
+      font-family: var(--slds-g-font-family-sans);
+      background: var(--slds-g-color-neutral-base-100) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23706e6b'/%3E%3C/svg%3E") no-repeat right 9px center;
+      -webkit-appearance: none;
+      appearance: none;
+      cursor: pointer;
+      color: var(--slds-g-color-neutral-base-10);
+      min-width: 130px;
+    }
+    .filter-select:focus { border-color: var(--slds-g-color-brand-base-60); outline: none; }
+
+    /* ── Row card wrappers ──────────────────────────────────── */
+    /* Row 1 — 3 standalone frames: 2 metric cards + line chart */
+    .cards-charts-row {
+      display: grid;
+      grid-template-columns: 304px 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
+      background: transparent;
+    }
+
+    /* Row 2 — 3 standalone frames: 2 metric cards + bar chart */
+    .cards-charts-row-2 {
+      display: grid;
+      grid-template-columns: 304px 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
+      background: transparent;
+    }
+
+    .metric-cards-col {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      padding: 0;
+    }
+
+    /* Metric card — Figma tokens:
+       border-radius: 20px (--slds-g-radius-border-4)
+       border: 1px solid #c9c9c9 (--slds-g-color-border-1)
+       value: 32px regular, label: 16px 590-weight
+    */
+    .metric-card {
+      background: #fff;
+      border: 1px solid #E5E5E5;
+      border-radius: 20px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      flex: 1;
+    }
+
+    .metric-card-header { display: flex; flex-direction: column; gap: 2px; }
+
+    .metric-card-label {
+      font-size: 16px;
+      font-weight: 600;
+      color: #2e2e2e;
+      line-height: 22px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .metric-card-sub {
+      font-size: 12px;
+      color: #5c5c5c;
+      line-height: 17px;
+    }
+
+    .metric-card-details { display: flex; flex-direction: column; gap: 4px; }
+
+    .metric-card-value {
+      font-size: 32px;
+      font-weight: 400;
+      color: #2e2e2e;
+      line-height: 40px;
+    }
+
+    .metric-card-change { font-size: 12px; line-height: 18px; }
+    .metric-card-change .change-pct  { color: var(--slds-g-color-error-base-40); }
+    .metric-card-change .change-label { color: #5c5c5c; }
+
+    /* Chart area — row-1 line chart (outer card provides border) */
+    .chart-card {
+      background: #fff;
+      border: 1px solid #E5E5E5;
+      border-radius: 20px;
+      padding: 16px;
+    }
+
+    .chart-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: #2e2e2e;
+      margin-bottom: 12px;
+    }
+
+    /* ── Bar chart standalone card (Figma 516:175434) ──────── */
+    .bar-chart-card {
+      background: #fff;
+      border: 1px solid #e5e5e5;
+      border-radius: 20px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .bar-chart-card .chart-title {
+      font-size: 18px;
+      font-weight: 590;
+      line-height: 24px;
+      color: #2e2e2e;
+      margin-bottom: 0;
+    }
+
+    .bar-chart-card .chart-legend {
+      color: #2e2e2e;
+      font-size: 13px;
+      gap: 12px;
+      margin-top: 0;
+    }
+
+    .bar-chart-card .legend-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      margin-right: 4px;
+    }
+
+    .chart-container {
+      position: relative;
+      width: 100%;
+    }
+
+    /* Budget Breakdown Table */
+    .table-section {
+      background: #fff;
+      border: 1px solid #E5E5E5;
+      border-radius: 20px;
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+
+    .table-section-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 16px;
+      border-bottom: 1px solid #c9c9c9;
+    }
+
+    .table-section-title {
+      font-size: 14px; font-weight: 600;
+      color: #2e2e2e;
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    .data-table th {
+      text-align: left;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #5c5c5c;
+      border-bottom: 1px solid #c9c9c9;
+      background: #fafaf9;
+      white-space: nowrap;
+    }
+
+    .data-table th.sortable { cursor: pointer; }
+    .data-table th.sortable:hover { color: #2e2e2e; }
+
+    .data-table td {
+      padding: 8px 12px;
+      color: #2e2e2e;
+      border-bottom: 1px solid #f3f2f2;
+      vertical-align: top;
+    }
+
+    .data-table tr:last-child td { border-bottom: none; }
+
+    .data-table .channel-name {
+      font-weight: 600;
+    }
+
+    .section-group td:first-child {
+      border-top: 1px solid var(--slds-g-color-border-base-1);
+    }
+
+    tr.channel-row td {
+      font-weight: 600;
+      color: var(--slds-g-color-neutral-base-10);
+      padding-top: 12px;
+    }
+
+    tr.sub-row td {
+      color: var(--slds-g-color-neutral-base-50);
+      padding-left: 24px;
+    }
+
+    tr.sub-row:first-of-type td { padding-top: 4px; }
+
+    /* ── Interactive additions ─────────────────────────── */
+
+    /* Sortable column headers */
+    .data-table th[data-sort-key] { cursor: pointer; user-select: none; }
+    .data-table th[data-sort-key]:hover { background: #f0efed; color: #2e2e2e; }
+    .sort-icon {
+      display: inline-block; margin-left: 4px; width: 10px; font-size: 10px;
+      opacity: 0.3; transition: opacity 0.15s;
+    }
+    .data-table th[data-sort-key]:not(.sort-asc):not(.sort-desc) .sort-icon::before { content: '↕'; }
+    .data-table th.sort-asc  .sort-icon::before { content: '↑'; }
+    .data-table th.sort-desc .sort-icon::before { content: '↓'; }
+    .data-table th.sort-asc  .sort-icon,
+    .data-table th.sort-desc .sort-icon { opacity: 1; color: var(--slds-g-color-brand-base-60); }
+
+    /* Nav subtree collapse */
+    .nav-subtree { overflow: hidden; max-height: 200px; transition: max-height 0.25s ease; }
+    .nav-subtree.hidden { max-height: 0; }
+
+    /* Bar chart click cursor */
+    #barChart { cursor: pointer; }
+
+    /* Drill-down reset pill */
+    .drill-reset {
+      display: none; font-size: 11px; font-weight: 600;
+      color: var(--slds-g-color-brand-base-60);
+      background: var(--slds-g-color-brand-base-95, #f3f2fe);
+      border: none; border-radius: 20px;
+      padding: 2px 10px; margin-top: 6px;
+      cursor: pointer; line-height: 18px;
+    }
+    .drill-reset.visible { display: inline-block; }
+
+    /* Legend */
+    .chart-legend {
+      display: flex; align-items: center; gap: 16px;
+      justify-content: center;
+      margin-top: 8px;
+      font-size: 13px; color: #2e2e2e;
+    }
+    .legend-dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      display: inline-block; margin-right: 4px;
+    }
+    .legend-item { display: flex; align-items: center; }
+
+    /* Info icon */
+    .info-icon {
+      width: 14px; height: 14px;
+      border-radius: 50%;
+      background: var(--slds-g-color-neutral-base-50);
+      color: #fff;
+      font-size: 9px; font-weight: 700;
+      display: inline-flex; align-items: center; justify-content: center;
+      cursor: help;
+      flex-shrink: 0;
+    }
+
+    /* ── Activity Log (SLDS2) ───────────────────────────── */
+    .al-wrap {
+      background: #fff;
+      border: 1px solid var(--slds-g-color-border-base-1, #e5e5e5);
+      border-radius: var(--slds-g-radius-border-large, 0.5rem);
+      box-shadow: 0 2px 6px 0 rgba(0,0,0,0.07), 0 0 0 1px rgba(0,0,0,0.03);
+      overflow: hidden;
+    }
+
+    .al-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.875rem 1rem;
+      border-bottom: 1px solid var(--slds-g-color-border-base-1, #e5e5e5);
+      background: #fff;
+    }
+
+    .al-toolbar-title {
+      font-size: var(--slds-g-font-scale-4, 0.875rem);
+      font-weight: var(--slds-g-font-weight-bold, 700);
+      color: var(--slds-g-color-neutral-base-10, #181818);
+    }
+
+    .al-toolbar-meta {
+      font-size: 0.75rem;
+      color: var(--slds-g-color-neutral-base-50, #706e6b);
+    }
+
+    .al-date-group { border-bottom: 1px solid var(--slds-g-color-border-base-1, #e5e5e5); }
+    .al-date-group:last-child { border-bottom: none; }
+
+    .al-date-header {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.4rem 1rem;
+      background: var(--slds-g-color-neutral-base-98, #fafaf9);
+      border-bottom: 1px solid var(--slds-g-color-border-base-1, #e5e5e5);
+    }
+
+    .al-date-label {
+      font-size: 0.75rem;
+      font-weight: var(--slds-g-font-weight-bold, 700);
+      color: var(--slds-g-color-neutral-base-30, #3e3e3c);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .al-date-count {
+      font-size: 0.75rem;
+      color: var(--slds-g-color-neutral-base-50, #706e6b);
+    }
+
+    .al-row {
+      display: grid;
+      grid-template-columns: 16px 1fr auto auto;
+      align-items: center;
+      gap: 0 1rem;
+      padding: 0.875rem 1rem;
+      border-bottom: 1px solid var(--slds-g-color-border-base-1, #e5e5e5);
+      transition: background 0.12s;
+    }
+    .al-row:last-child { border-bottom: none; }
+    .al-row:hover { background: var(--slds-g-color-neutral-base-95, #f3f2f2); }
+
+    .al-icon {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .al-campaign {
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+
+    .al-campaign-name {
+      font-size: var(--slds-g-font-scale-4, 0.875rem);
+      font-weight: var(--slds-g-font-weight-bold, 700);
+      color: var(--slds-g-color-neutral-base-10, #181818);
+    }
+
+    .al-campaign-meta {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.75rem;
+      color: var(--slds-g-color-neutral-base-50, #706e6b);
+    }
+
+    /* SLDS 2 Badge */
+    .al-trigger-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      font-size: 0.6875rem;
+      font-weight: var(--slds-g-font-weight-bold, 700);
+      padding: 0.125rem 0.625rem;
+      border-radius: 1rem;
+      line-height: 1.5;
+      border: 1px solid transparent;
+    }
+    .al-trigger-badge.autopilot {
+      background: var(--slds-g-color-brand-base-95, #eaf5fe);
+      color: var(--slds-g-color-brand-base-30, #0176d3);
+      border-color: var(--slds-g-color-brand-base-80, #b0d4f8);
+    }
+    .al-trigger-badge.manual {
+      background: var(--slds-g-color-neutral-base-95, #f3f2f2);
+      color: var(--slds-g-color-neutral-base-30, #3e3e3c);
+      border-color: var(--slds-g-color-border-base-1, #e5e5e5);
+    }
+
+    .al-time {
+      font-size: 0.75rem;
+      color: var(--slds-g-color-neutral-base-50, #706e6b);
+      white-space: nowrap;
+      text-align: right;
+      min-width: 72px;
+    }
+
+    .al-budget-change {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      white-space: nowrap;
+    }
+
+    .al-budget-val {
+      font-size: 0.8125rem;
+      color: var(--slds-g-color-neutral-base-10, #181818);
+      font-variant-numeric: tabular-nums;
+      min-width: 64px;
+      text-align: right;
+    }
+
+    .al-budget-val.prev {
+      color: var(--slds-g-color-neutral-base-50, #706e6b);
+      text-decoration: line-through;
+    }
+
+    .al-budget-arrow {
+      display: flex;
+      align-items: center;
+      color: var(--slds-g-color-neutral-base-50, #706e6b);
+    }
+
+    /* SLDS 2 delta badges */
+    .al-delta {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.2rem;
+      font-size: 0.6875rem;
+      font-weight: var(--slds-g-font-weight-bold, 700);
+      padding: 0.125rem 0.625rem;
+      border-radius: 1rem;
+      min-width: 80px;
+      line-height: 1.5;
+      border: 1px solid transparent;
+    }
+    .al-delta.up {
+      background: var(--slds-g-color-success-base-95, #eaf6ee);
+      color: var(--slds-g-color-success-base-40, #2e7d32);
+      border-color: var(--slds-g-color-success-base-80, #a3d7a8);
+    }
+    .al-delta.down {
+      background: var(--slds-g-color-error-base-95, #fce9e9);
+      color: var(--slds-g-color-error-base-40, #ba0517);
+      border-color: var(--slds-g-color-error-base-80, #f5b8bb);
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #c9c7c5; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--slds-g-color-neutral-base-70); }
+  </style>
+</head>
+<body>
+
+<!-- ── Global Header ──────────────────────────────────────── -->
+<header class="global-header">
+  <div class="gh-grid-icon" aria-label="App Launcher">
+    <span></span><span></span><span></span>
+    <span></span><span></span><span></span>
+    <span></span><span></span><span></span>
+  </div>
+
+  <!-- Salesforce cloud logo -->
+  <svg class="gh-logo" viewBox="0 0 100 70" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M41.6 15.2c3.6-3.7 8.6-6 14.2-6 7.8 0 14.6 4.4 18.2 10.9 3.1-1.4 6.6-2.1 10.2-2.1C96.6 18 106 27.4 106 39s-9.4 21-21 21c-1.6 0-3.2-.2-4.7-.5-3.1 5.4-8.9 9-15.6 9-2.6 0-5-.6-7.2-1.6C54.6 72.6 48.3 77 41 77c-8.7 0-16-5.7-18.5-13.6C10.2 62.8 2 54.2 2 43.7c0-9.6 6.7-17.7 15.7-19.8.1-11.5 9.5-20.8 21.1-20.8 1 0 2.1.1 3.1.2C41.8 3.4 41.6 15.2 41.6 15.2z" fill="#009EDB"/>
+  </svg>
+
+  <span class="gh-app-name">Marketing Intelligence</span>
+
+  <div class="gh-search">
+    <div style="position:relative;">
+      <svg style="position:absolute;left:10px;top:50%;transform:translateY(-50%);color:#706e6b;" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+      </svg>
+      <input type="text" placeholder="Search…" />
+    </div>
+  </div>
+
+  <div class="gh-actions">
+    <button title="Favorites">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+      </svg>
+    </button>
+    <button title="Notifications">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+      </svg>
+    </button>
+    <button title="Setup">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+      </svg>
+    </button>
+    <button title="Help">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+      </svg>
+    </button>
+    <div class="gh-avatar">U</div>
+  </div>
+</header>
+
+<!-- ── App Navigation ──────────────────────────────────────── -->
+<nav class="app-nav">
+  <a href="#">Home</a>
+  <a href="#">Data Management</a>
+  <a href="#" class="active">Marketing Analytics</a>
+  <a href="#" style="margin-left:auto;">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+      <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+    </svg>
+  </a>
+</nav>
+
+<!-- ── App Body ────────────────────────────────────────────── -->
+<div class="app-body">
+
+  <!-- ── Left Sidebar (Figma 605:203748) ────────────────────── -->
+  <aside class="sidebar">
+    <div class="sidebar-card">
+
+      <!-- Search input -->
+      <div class="sidebar-search">
+        <div class="sidebar-search-wrap">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+          </svg>
+          <input type="text" placeholder="Search…" />
+        </div>
+      </div>
+
+      <!-- Data Space row -->
+      <div class="sidebar-data-space">
+        <span class="ds-label">Data Space:</span>
+        <span class="ds-value">
+          EMEA
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+        </span>
+      </div>
+
+      <!-- Navigation tree -->
+      <nav class="nav-tree">
+
+        <!-- Goals (no chevron — spacer keeps text aligned) -->
+        <div class="nav-item"><span class="nav-chevron"></span>Goals</div>
+
+        <!-- Anchor Campaigns (no chevron — spacer keeps text aligned) -->
+        <div class="nav-item"><span class="nav-chevron"></span>Anchor Campaigns</div>
+
+        <!-- Budget (open / expanded) -->
+        <div class="nav-item" data-tree="toggle">
+          <span class="nav-chevron">
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+          </span>
+          Budget
+        </div>
+        <div class="nav-subtree">
+          <!-- Level 2: Media Mix Modeling -->
+          <div class="nav-item l2">Media Mix Modeling</div>
+          <!-- Level 2: Budget Overview — selected -->
+          <div class="nav-item l2 active">Budget Overview</div>
+        </div>
+
+        <!-- Separator -->
+        <div class="nav-sep"></div>
+
+        <!-- External Channels (closed chevron) -->
+        <div class="nav-item" data-tree="toggle">
+          <span class="nav-chevron">
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg>
+          </span>
+          External Channels
+        </div>
+        <div class="nav-subtree hidden"></div>
+
+        <!-- Attribution | Stage-Based -->
+        <div class="nav-item" data-tree="toggle">
+          <span class="nav-chevron">
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg>
+          </span>
+          Attribution | Stage-Based
+        </div>
+        <div class="nav-subtree hidden"></div>
+
+        <!-- Attribution | Touch-Based -->
+        <div class="nav-item" data-tree="toggle">
+          <span class="nav-chevron">
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg>
+          </span>
+          Attribution | Touch-Based
+        </div>
+        <div class="nav-subtree hidden"></div>
+
+        <!-- Segment Intelligence -->
+        <div class="nav-item" data-tree="toggle">
+          <span class="nav-chevron">
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg>
+          </span>
+          Segment Intelligence
+        </div>
+        <div class="nav-subtree hidden"></div>
+
+        <!-- B2B Analytics -->
+        <div class="nav-item" data-tree="toggle">
+          <span class="nav-chevron">
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg>
+          </span>
+          B2B Analytics
+        </div>
+        <div class="nav-subtree hidden"></div>
+
+        <!-- Separator -->
+        <div class="nav-sep"></div>
+
+        <!-- Collections -->
+        <div class="collections-section">
+          <div class="collections-header">
+            <div class="collections-title">
+              Collections
+              <button class="info-icon" title="Learn more about Collections">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <circle cx="12" cy="12" r="10"/>
+                  <line x1="12" y1="8" x2="12" y2="12"/>
+                  <line x1="12" y1="16" x2="12.01" y2="16"/>
+                </svg>
+              </button>
+            </div>
+            <button class="collections-add" title="Add Collection">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+            </button>
+          </div>
+          <p class="collections-text">
+            <span class="collections-link">Create a collection</span> to start organizing your analytics content.
+          </p>
+        </div>
+
+      </nav>
+
+      <!-- Footer -->
+      <div class="sidebar-footer">
+        <div class="nav-sep-footer"></div>
+        <div class="tableau-next">
+          <span>Tableau Next</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+            <polyline points="15 3 21 3 21 9"/>
+            <line x1="10" y1="14" x2="21" y2="3"/>
+          </svg>
+        </div>
+      </div>
+
+    </div>
+  </aside>
+
+  <!-- ── Main Content ──────────────────────────────────────── -->
+  <main class="main-content">
+
+    <!-- Page Header -->
+    <div class="page-header">
+      <div class="page-title-row">
+
+        <!-- Icon + breadcrumb-column group -->
+        <div class="page-title">
+          <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0;">
+            <rect width="32" height="32" rx="16" fill="#06A59A"/>
+            <path d="M23.6161 12.0965C17.7921 13.8885 13.2161 8.38449 6.81608 10.9765C6.33608 11.1685 6.08008 11.6165 6.08008 12.1605V18.7845C6.08008 19.6485 6.81608 20.2245 7.61608 19.9685C13.9201 18.0485 18.5281 23.5525 24.4481 21.0885C24.8961 20.8965 25.2481 20.4805 25.2481 19.9045V13.2805C25.2801 12.4805 24.4161 11.8405 23.6161 12.0965ZM15.8721 18.3045C15.2186 18.3045 14.5919 18.0449 14.1298 17.5828C13.6677 17.1207 13.4081 16.494 13.4081 15.8405C13.4081 15.187 13.6677 14.5603 14.1298 14.0982C14.5919 13.6361 15.2186 13.3765 15.8721 13.3765C16.5256 13.3765 17.1523 13.6361 17.6144 14.0982C18.0765 14.5603 18.3361 15.187 18.3361 15.8405C18.3361 16.494 18.0765 17.1207 17.6144 17.5828C17.1523 18.0449 16.5256 18.3045 15.8721 18.3045Z" fill="white"/>
+          </svg>
+
+          <!-- breadcrumb + title stacked vertically -->
+          <div class="page-title-text">
+            <div class="breadcrumb">
+              <a href="#">External Channels</a>
+              <!-- SLDS utility/chevronright -->
+              <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg>
+              <span>Budget Overview</span>
+            </div>
+            <h1>Budget Overview</h1>
+          </div>
+        </div>
+
+        <!-- Page header actions -->
+        <button class="btn-optimize">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M9.37963 7.32426L7.54708 8.23616C6.9965 8.51053 6.55118 8.95438 6.2759 9.50313L5.36097 11.3296C5.23142 11.5906 4.85627 11.5906 4.72673 11.3296L3.8118 9.50313C3.53651 8.95438 3.09119 8.51053 2.54062 8.23616L0.708064 7.32426C0.44627 7.19514 0.44627 6.82123 0.708064 6.69211L2.54062 5.78021C3.09119 5.50584 3.53651 5.06199 3.8118 4.51324L4.72673 2.68675C4.85627 2.42582 5.23142 2.42582 5.36097 2.68675L6.2759 4.51324C6.55118 5.06199 6.9965 5.50584 7.54708 5.78021L9.37963 6.69211C9.64142 6.82123 9.64142 7.19514 9.37963 7.32426ZM13.3767 11.3861L12.5913 10.9934C12.3538 10.8777 12.1649 10.684 12.0461 10.45L11.6521 9.66722C11.5981 9.55424 11.4362 9.55424 11.3795 9.66722L10.9855 10.45C10.8694 10.6867 10.6751 10.875 10.4403 10.9934L9.65492 11.3861C9.54157 11.4399 9.54157 11.6013 9.65492 11.6578L10.4403 12.0505C10.6778 12.1662 10.8667 12.3599 10.9855 12.5939L11.3795 13.3767C11.4335 13.4897 11.5954 13.4897 11.6521 13.3767L12.0461 12.5939C12.1622 12.3572 12.3565 12.1689 12.5913 12.0505L13.3767 11.6578C13.4901 11.604 13.4901 11.4426 13.3767 11.3861ZM13.3767 2.3505L12.5913 1.95776C12.3538 1.8421 12.1649 1.64842 12.0461 1.41439L11.6521 0.631609C11.5981 0.51863 11.4362 0.51863 11.3795 0.631609L10.9855 1.41439C10.8694 1.65111 10.6751 1.83941 10.4403 1.95776L9.65492 2.3505C9.54157 2.4043 9.54157 2.5657 9.65492 2.62219L10.4403 3.01492C10.6778 3.13059 10.8667 3.32427 10.9855 3.5583L11.3795 4.34108C11.4335 4.45406 11.5954 4.45406 11.6521 4.34108L12.0461 3.5583C12.1622 3.32158 12.3565 3.13328 12.5913 3.01492L13.3767 2.62219C13.4901 2.56839 13.4901 2.40699 13.3767 2.3505Z" fill="white"/>
+          </svg>
+          Optimize
+        </button>
+      </div>
+
+    </div>
+
+    <!-- White canvas: starts below the page header -->
+    <div class="content-canvas">
+
+      <div class="tabs-row">
+        <div class="tab active">Budget Allocation</div>
+        <div class="tab">Activity Log</div>
+      </div>
+
+    <!-- Budget Allocation Panel -->
+    <div id="panel-budget" class="content-panel">
+
+      <!-- Filter Bar -->
+      <div class="filter-bar">
+        <div class="filter-group">
+          <label class="filter-label">Time period</label>
+          <select id="sel-time" class="filter-select">
+            <option>Last 7 days</option>
+            <option>Last 30 days</option>
+            <option>Last 90 days</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label class="filter-label">Anchor Campaign</label>
+          <select class="filter-select">
+            <option>All</option>
+            <option>Luxury Listings</option>
+            <option>First-Time Buyers</option>
+            <option>New Developments</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label class="filter-label">Channel</label>
+          <select id="sel-channel" class="filter-select">
+            <option>All</option>
+            <option>Google Ads</option>
+            <option>Meta Ads</option>
+            <option>LinkedIn Ads</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label class="filter-label">Campaign</label>
+          <select id="sel-campaign" class="filter-select">
+            <option>All</option>
+            <option>Luxury Listings</option>
+            <option>First-Time Buyers</option>
+            <option>New Developments</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Row 1: Metric Cards + Line Chart -->
+      <div class="cards-charts-row">
+        <div class="metric-cards-col">
+          <div class="metric-card">
+            <div class="metric-card-header">
+              <div class="metric-card-label">Total Budget</div>
+              <div id="kpi-total-budget-sub" class="metric-card-sub">Last 7 days, All</div>
+            </div>
+            <div class="metric-card-details">
+              <div id="kpi-total-budget-val" class="metric-card-value">$250k</div>
+              <div class="metric-card-change">
+                <span class="change-pct">-7.5%</span>
+                <span class="change-label"> prior period</span>
+              </div>
+            </div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-card-header">
+              <div class="metric-card-label">Total Spend</div>
+              <div id="kpi-total-spend-sub" class="metric-card-sub">Last 7 days, All</div>
+            </div>
+            <div class="metric-card-details">
+              <div id="kpi-total-spend-val" class="metric-card-value">$119k</div>
+              <div class="metric-card-change">
+                <span class="change-pct">-12.5%</span>
+                <span class="change-label"> prior period</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-title">Budget vs. Spend overtime</div>
+          <div class="chart-container" style="height:320px;">
+            <canvas id="lineChart"></canvas>
+          </div>
+          <div class="chart-legend">
+            <div class="legend-item">
+              <span class="legend-dot" style="background:#5eb8f5;"></span>Budget
+            </div>
+            <div class="legend-item">
+              <span class="legend-dot" style="background:#ba01ff;"></span>Spend
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Row 2: Avg Metric Cards + Bar Chart -->
+      <div class="cards-charts-row-2">
+        <div class="metric-cards-col">
+          <div class="metric-card">
+            <div class="metric-card-header">
+              <div class="metric-card-label">Avg. Daily Budget</div>
+              <div id="kpi-avg-daily-budget-sub" class="metric-card-sub">Last 7 days, All</div>
+            </div>
+            <div class="metric-card-details">
+              <div id="kpi-avg-daily-budget-val" class="metric-card-value">$15k</div>
+              <div class="metric-card-change">
+                <span class="change-pct">-7.5%</span>
+                <span class="change-label"> prior period</span>
+              </div>
+            </div>
+            <button id="drill-reset" class="drill-reset" style="display:none;"></button>
+          </div>
+          <div class="metric-card">
+            <div class="metric-card-header">
+              <div class="metric-card-label">Avg. Daily Spend</div>
+              <div id="kpi-avg-daily-spend-sub" class="metric-card-sub">Last 7 days, All</div>
+            </div>
+            <div class="metric-card-details">
+              <div id="kpi-avg-daily-spend-val" class="metric-card-value">$10k</div>
+              <div class="metric-card-change">
+                <span class="change-pct">-7.5%</span>
+                <span class="change-label"> prior period</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="chart-card bar-chart-card">
+          <div class="chart-title">Daily Spend vs. Daily Budget</div>
+          <div class="chart-container" style="height:380px;">
+            <canvas id="barChart"></canvas>
+          </div>
+          <div class="chart-legend">
+            <div class="legend-item">
+              <span class="legend-dot" style="background:#ba01ff;"></span>Spend
+            </div>
+            <div class="legend-item">
+              <span class="legend-dot" style="background:#e5e5e5;"></span>Remaining Budget
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Budget Breakdown Table -->
+      <div class="table-section">
+        <div class="table-section-header">
+          <div class="table-section-title">Budget Breakdown Sorted by Channel</div>
+        </div>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th data-sort-key="channel">Channel <span class="sort-icon"></span></th>
+              <th data-sort-key="campaign">Campaign <span class="sort-icon"></span></th>
+              <th data-sort-key="budget">Budget <span class="sort-icon"></span></th>
+              <th data-sort-key="avgDailyBudget">Avg. Daily Budget <span class="sort-icon"></span></th>
+              <th data-sort-key="spend">Spend <span class="sort-icon"></span></th>
+              <th data-sort-key="avgDailySpend">Avg. Daily Spend <span class="sort-icon"></span></th>
+              <th data-sort-key="remainSpend">Remaining Spend <span class="sort-icon"></span></th>
+              <th data-sort-key="avgRemain">Avg. Remaining <span class="sort-icon"></span></th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+
+    </div>
+
+    <!-- Activity Log Panel -->
+    <div id="panel-activity" class="content-panel" hidden>
+
+      <!-- Filter Bar (Activity Log) -->
+      <div class="filter-bar">
+        <div class="filter-group">
+          <label class="filter-label">Time period</label>
+          <select id="al-time-filter" class="filter-select" onchange="applyActivityFilters()">
+            <option value="7">Last 7 days</option>
+            <option value="30">Last 30 days</option>
+            <option value="90">Last 90 days</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label class="filter-label">Anchor Campaign</label>
+          <select class="filter-select">
+            <option>All</option>
+            <option>Luxury Listings</option>
+            <option>First-Time Buyers</option>
+            <option>New Developments</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label class="filter-label">Channel</label>
+          <select id="al-channel-filter" class="filter-select" onchange="applyActivityFilters()">
+            <option value="all">All</option>
+            <option value="google">Google Ads</option>
+            <option value="meta">Meta Ads</option>
+            <option value="linkedin">LinkedIn Ads</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label class="filter-label">Campaign</label>
+          <select id="al-campaign-filter" class="filter-select" onchange="applyActivityFilters()">
+            <option value="all">All</option>
+            <option value="Luxury Listings">Luxury Listings</option>
+            <option value="First-Time Buyers">First-Time Buyers</option>
+            <option value="New Developments">New Developments</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="activityLogRoot"></div>
+    </div>
+
+    </div><!-- /content-canvas -->
+
+  </main>
+</div>
+
+<script>
+/* ══════════════════════════════════════════════════════
+   Budget Overview – Interactive Dashboard
+   Features: 1) filter wiring  2) bar drill-down
+             3) sortable table  6) sidebar collapse
+             7) animated chart transitions
+══════════════════════════════════════════════════════ */
+(function () {
+
+/* ── Helpers ─────────────────────────────────────────── */
+const fmt  = n => '$' + Math.round(n).toLocaleString('en-US');
+const fmtK = n => n >= 1e6 ? '$' + (n / 1e6).toFixed(1) + 'M'
+                : n >= 1e3  ? '$' + Math.round(n / 1e3)  + 'k'
+                : '$' + Math.round(n);
+
+/* ── Full table dataset ──────────────────────────────── */
+const TABLE_DATA = [
+  {
+    channel: 'Google Ads',
+    rows: [
+      { campaign: 'Luxury Listings', budget: 45000, avgDailyBudget: 2700, spend: 21500, avgDailySpend: 3100, remainSpend: 23500, avgRemain: 3350 },
+      { campaign: 'First-Time Buyers',     budget: 35000, avgDailyBudget: 2100, spend: 16700, avgDailySpend: 2400, remainSpend: 18300, avgRemain: 2610 },
+      { campaign: 'New Developments',    budget: 20000, avgDailyBudget: 1200, spend:  9600, avgDailySpend: 1370, remainSpend: 10400, avgRemain: 1490 }
+    ]
+  },
+  {
+    channel: 'Meta Ads',
+    rows: [
+      { campaign: 'Luxury Listings', budget: 38000, avgDailyBudget: 2280, spend: 18200, avgDailySpend: 2600, remainSpend: 19800, avgRemain: 2830 },
+      { campaign: 'First-Time Buyers',     budget: 32000, avgDailyBudget: 1920, spend: 15300, avgDailySpend: 2190, remainSpend: 16700, avgRemain: 2390 },
+      { campaign: 'New Developments',    budget: 20000, avgDailyBudget: 1200, spend:  9500, avgDailySpend: 1360, remainSpend: 10500, avgRemain: 1500 }
+    ]
+  },
+  {
+    channel: 'LinkedIn Ads',
+    rows: [
+      { campaign: 'Luxury Listings', budget: 28000, avgDailyBudget: 1680, spend: 13400, avgDailySpend: 1910, remainSpend: 14600, avgRemain: 2090 },
+      { campaign: 'First-Time Buyers',     budget: 20000, avgDailyBudget: 1200, spend:  9500, avgDailySpend: 1360, remainSpend: 10500, avgRemain: 1500 },
+      { campaign: 'New Developments',    budget: 12000, avgDailyBudget:  720, spend:  5700, avgDailySpend:  810, remainSpend:  6300, avgRemain:  900 }
+    ]
+  }
+];
+
+/* ── Per-period & per-channel KPI/chart data ─────────── */
+const PERIOD_DATA = {
+  '7': {
+    subLabel: 'Last 7 days',
+    kpi: {
+      all:            { totalBudget: 250000, totalSpend: 119400, avgDB: 15000, avgDS: 10000 },
+      'Google Ads':   { totalBudget: 100000, totalSpend:  47800, avgDB:  6000, avgDS:  2860 },
+      'Meta Ads':     { totalBudget:  90000, totalSpend:  43000, avgDB:  5400, avgDS:  2570 },
+      'LinkedIn Ads': { totalBudget:  60000, totalSpend:  28600, avgDB:  3600, avgDS:  1710 }
+    },
+    line: {
+      labels: ['1/1','2/1','3/1','4/1','5/1','6/1','7/1'],
+      budget: [62000, 58000, 55000, 60000, 63000, 67000, 80000],
+      spend:  [28000, 26000, 27000, 30000, 33000, 38000, 50000]
+    },
+    bar: {
+      labels:  ['1/1','1/2','1/3','1/4','1/5','1/6','1/7'],
+      spend:   [ 8000,  9000, 12000, 14000, 12000,  9000,  6000],
+      remain:  [ 4000,  4000,  4000,  4000,  5000,  5000,  9000]
+    }
+  },
+  '30': {
+    subLabel: 'Last 30 days',
+    kpi: {
+      all:            { totalBudget: 450000, totalSpend: 300000, avgDB: 15000, avgDS: 10000 },
+      'Google Ads':   { totalBudget: 180000, totalSpend: 120000, avgDB:  6000, avgDS:  4000 },
+      'Meta Ads':     { totalBudget: 162000, totalSpend: 108000, avgDB:  5400, avgDS:  3600 },
+      'LinkedIn Ads': { totalBudget: 108000, totalSpend:  72000, avgDB:  3600, avgDS:  2400 }
+    },
+    line: {
+      labels: ['1/1','1/5','1/10','1/15','1/20','1/25','1/30'],
+      budget: [55000, 60000, 65000, 58000, 70000, 66000, 72000],
+      spend:  [26000, 30000, 35000, 32000, 38000, 40000, 46000]
+    },
+    bar: {
+      labels:  ['Wk 1','Wk 2','Wk 3','Wk 4'],
+      spend:   [64000, 73000, 82000, 81000],
+      remain:  [41000, 32000, 23000, 24000]
+    }
+  },
+  '90': {
+    subLabel: 'Last 90 days',
+    kpi: {
+      all:            { totalBudget: 1350000, totalSpend: 900000, avgDB: 15000, avgDS: 10000 },
+      'Google Ads':   { totalBudget:  540000, totalSpend: 360000, avgDB:  6000, avgDS:  4000 },
+      'Meta Ads':     { totalBudget:  486000, totalSpend: 324000, avgDB:  5400, avgDS:  3600 },
+      'LinkedIn Ads': { totalBudget:  324000, totalSpend: 216000, avgDB:  3600, avgDS:  2400 }
+    },
+    line: {
+      labels: ['Oct','Nov','Dec','Jan','Feb','Mar'],
+      budget: [55000, 62000, 58000, 70000, 68000, 80000],
+      spend:  [22000, 28000, 30000, 38000, 42000, 50000]
+    },
+    bar: {
+      labels:  ['Oct','Nov','Dec','Jan','Feb','Mar'],
+      spend:   [300000, 330000, 310000, 350000, 380000, 360000],
+      remain:  [150000, 120000, 140000, 100000,  70000,  90000]
+    }
+  }
+};
+
+/* ── State ───────────────────────────────────────────── */
+let period = '7', channel = 'All', campaign = 'All';
+let sortKey = null, sortDir = 'asc';
+let selectedBarIdx = -1;
+
+/* ── Stacked-bar total-label plugin ──────────────────── */
+const totalLabelPlugin = {
+  id: 'stackedTotalLabel',
+  afterDatasetsDraw(chart) {
+    const { ctx: c, scales: { x, y } } = chart;
+    const sd = chart.data.datasets[0].data;
+    const rd = chart.data.datasets[1].data;
+    c.save();
+    c.font = '600 12px "Salesforce Sans",-apple-system,sans-serif';
+    c.fillStyle = '#2e2e2e';
+    c.textAlign = 'center';
+    c.textBaseline = 'bottom';
+    sd.forEach((s, i) => {
+      const total = s + rd[i];
+      c.fillText(
+        total >= 1000 ? '$' + Math.round(total / 1000) + 'k' : '$' + total,
+        x.getPixelForValue(i),
+        y.getPixelForValue(total) - 6
+      );
+    });
+    c.restore();
+  }
+};
+
+/* ── Build line chart ────────────────────────────────── */
+const pd7 = PERIOD_DATA['7'];
+const lineInst = new Chart(
+  document.getElementById('lineChart').getContext('2d'),
+  {
+    type: 'line',
+    data: {
+      labels: [...pd7.line.labels],
+      datasets: [
+        {
+          label: 'Budget',
+          data: [...pd7.line.budget],
+          borderColor: '#5eb8f5', backgroundColor: 'rgba(94,184,245,0.08)',
+          borderWidth: 2.5, tension: 0.4, pointRadius: 3,
+          pointBackgroundColor: '#5eb8f5', fill: false
+        },
+        {
+          label: 'Spend',
+          data: [...pd7.line.spend],
+          borderColor: '#ba01ff', backgroundColor: 'rgba(186,1,255,0.06)',
+          borderWidth: 2.5, tension: 0.4, pointRadius: 3,
+          pointBackgroundColor: '#ba01ff', fill: false
+        }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      animation: { duration: 500, easing: 'easeInOutQuart' },
+      plugins: {
+        legend: { display: false },
+        tooltip: { callbacks: { label: c => ' $' + c.parsed.y.toLocaleString() } }
+      },
+      scales: {
+        x: { grid: { color: '#f3f3f3' }, ticks: { font: { size: 12 }, color: '#2e2e2e' } },
+        y: {
+          grid: { color: '#f3f3f3' },
+          ticks: { font: { size: 12 }, color: '#2e2e2e', callback: v => v === 0 ? '$0' : '$' + (v / 1000) + 'k' },
+          min: 0
+        }
+      }
+    }
+  }
+);
+
+/* ── Build bar chart ─────────────────────────────────── */
+const barInst = new Chart(
+  document.getElementById('barChart').getContext('2d'),
+  {
+    type: 'bar',
+    data: {
+      labels: [...pd7.bar.labels],
+      datasets: [
+        {
+          label: 'Spend',
+          data: [...pd7.bar.spend],
+          backgroundColor: '#ba01ff', borderWidth: 0, stack: 'stack0'
+        },
+        {
+          label: 'Remaining Budget',
+          data: [...pd7.bar.remain],
+          backgroundColor: '#e5e5e5',
+          borderColor: '#fff',
+          borderWidth: { top: 0, right: 0, bottom: 4, left: 0 },
+          borderSkipped: false, stack: 'stack0'
+        }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      layout: { padding: { top: 24 } },
+      animation: { duration: 500, easing: 'easeInOutQuart' },
+      plugins: {
+        legend: { display: false },
+        tooltip: { callbacks: { label: c => ' $' + c.parsed.y.toLocaleString() } }
+      },
+      onClick: handleBarClick,
+      scales: {
+        x: { stacked: true, grid: { display: false }, ticks: { font: { size: 12 }, color: '#2e2e2e' } },
+        y: {
+          stacked: true, grid: { color: '#f3f3f3' },
+          ticks: { font: { size: 12 }, color: '#2e2e2e', callback: v => v >= 1000 ? (v / 1000) + 'k' : v },
+          min: 0, suggestedMax: 20000
+        }
+      }
+    },
+    plugins: [totalLabelPlugin]
+  }
+);
+
+/* ── Feature 1 & 7: Filter wiring + animated transitions */
+document.getElementById('sel-time').addEventListener('change', function () {
+  const map = { 'Last 7 days': '7', 'Last 30 days': '30', 'Last 90 days': '90' };
+  period = map[this.value] || '7';
+  resetDrill();
+  applyFilters();
+});
+
+document.getElementById('sel-channel').addEventListener('change', function () {
+  channel = this.value;
+  resetDrill();
+  applyFilters();
+});
+
+document.getElementById('sel-campaign').addEventListener('change', function () {
+  campaign = this.value;
+  applyFilters();
+});
+
+function applyFilters() {
+  const pd = PERIOD_DATA[period];
+
+  /* update line chart with animation (feature 7) */
+  lineInst.data.labels = pd.line.labels;
+  lineInst.data.datasets[0].data = [...pd.line.budget];
+  lineInst.data.datasets[1].data = [...pd.line.spend];
+  lineInst.update('active');
+
+  /* update bar chart with animation (feature 7) */
+  barInst.data.labels = pd.bar.labels;
+  barInst.data.datasets[0].data = [...pd.bar.spend];
+  barInst.data.datasets[1].data = [...pd.bar.remain];
+  barInst.data.datasets[0].backgroundColor = '#ba01ff';
+  barInst.data.datasets[1].backgroundColor = '#e5e5e5';
+  const maxBar = Math.max(...pd.bar.spend.map((s, i) => s + pd.bar.remain[i]));
+  barInst.options.scales.y.suggestedMax = maxBar * 1.18;
+  barInst.update('active');
+
+  /* update KPI cards (feature 1) */
+  const kpiKey = channel === 'All' ? 'all' : channel;
+  const k = pd.kpi[kpiKey] || pd.kpi.all;
+  const sub = pd.subLabel + ', ' + channel;
+  animateKPI('kpi-total-budget-val',      k.totalBudget, sub, 'kpi-total-budget-sub');
+  animateKPI('kpi-total-spend-val',       k.totalSpend,  sub, 'kpi-total-spend-sub');
+  animateKPI('kpi-avg-daily-budget-val',  k.avgDB,       sub, 'kpi-avg-daily-budget-sub');
+  animateKPI('kpi-avg-daily-spend-val',   k.avgDS,       sub, 'kpi-avg-daily-spend-sub');
+
+  /* filter and re-render table */
+  renderTable(getFilteredData());
+}
+
+function getFilteredData() {
+  return TABLE_DATA
+    .map(g => ({ ...g, rows: g.rows.filter(r => campaign === 'All' || r.campaign === campaign) }))
+    .filter(g => (channel === 'All' || g.channel === channel) && g.rows.length > 0);
+}
+
+/* ── Feature 2: Bar chart drill-down ─────────────────── */
+function handleBarClick(e, elements) {
+  if (!elements.length) { resetDrill(); return; }
+  const idx = elements[0].index;
+  if (selectedBarIdx === idx) { resetDrill(); return; }
+  selectedBarIdx = idx;
+  const pd  = PERIOD_DATA[period];
+  const day   = pd.bar.labels[idx];
+  const spend = pd.bar.spend[idx];
+  const total = spend + pd.bar.remain[idx];
+
+  /* highlight selected bar, dim others */
+  barInst.data.datasets[0].backgroundColor = pd.bar.spend.map((_, i) =>
+    i === idx ? '#8600bb' : 'rgba(186,1,255,0.28)');
+  barInst.data.datasets[1].backgroundColor = pd.bar.remain.map((_, i) =>
+    i === idx ? '#b8b8b8' : 'rgba(229,229,229,0.45)');
+  barInst.update('none');
+
+  /* update avg-daily KPI cards to show this specific day */
+  animateKPI('kpi-avg-daily-budget-val', total, day, 'kpi-avg-daily-budget-sub');
+  animateKPI('kpi-avg-daily-spend-val',  spend, day, 'kpi-avg-daily-spend-sub');
+  document.getElementById('drill-reset').classList.add('visible');
+}
+
+function resetDrill() {
+  if (selectedBarIdx === -1) return;
+  selectedBarIdx = -1;
+  barInst.data.datasets[0].backgroundColor = '#ba01ff';
+  barInst.data.datasets[1].backgroundColor = '#e5e5e5';
+  barInst.update('none');
+  const pd = PERIOD_DATA[period];
+  const kpiKey = channel === 'All' ? 'all' : channel;
+  const k = pd.kpi[kpiKey] || pd.kpi.all;
+  const sub = pd.subLabel + ', ' + channel;
+  animateKPI('kpi-avg-daily-budget-val', k.avgDB, sub, 'kpi-avg-daily-budget-sub');
+  animateKPI('kpi-avg-daily-spend-val',  k.avgDS, sub, 'kpi-avg-daily-spend-sub');
+  document.getElementById('drill-reset').classList.remove('visible');
+}
+
+document.getElementById('drill-reset').addEventListener('click', resetDrill);
+
+/* ── Feature 3: Sortable table ───────────────────────── */
+function renderTable(filtered) {
+  const tbody = document.getElementById('tableBody');
+  tbody.innerHTML = '';
+
+  if (sortKey) {
+    /* flat sorted view */
+    const flat = filtered.flatMap(g => g.rows.map(r => ({ ...r, channel: g.channel })));
+    flat.sort((a, b) => {
+      let av = a[sortKey], bv = b[sortKey];
+      if (typeof av === 'string') { av = av.toLowerCase(); bv = bv.toLowerCase(); }
+      if (av === bv) return 0;
+      return (av > bv ? 1 : -1) * (sortDir === 'asc' ? 1 : -1);
+    });
+    flat.forEach(row => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td class="channel-name">${row.channel}</td>
+        <td>${row.campaign}</td>
+        <td>${fmt(row.budget)}</td>
+        <td>${fmt(row.avgDailyBudget)}</td>
+        <td>${fmt(row.spend)}</td>
+        <td>${fmt(row.avgDailySpend)}</td>
+        <td>${fmt(row.remainSpend)}</td>
+        <td>${fmt(row.avgRemain)}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+  } else {
+    /* grouped view */
+    filtered.forEach(group => {
+      group.rows.forEach((row, i) => {
+        const tr = document.createElement('tr');
+        if (i === 0) {
+          tr.innerHTML = `
+            <td class="channel-name" rowspan="${group.rows.length}" style="vertical-align:top;padding-top:10px;">${group.channel}</td>
+            <td>${row.campaign}</td>
+            <td>${fmt(row.budget)}</td>
+            <td>${fmt(row.avgDailyBudget)}</td>
+            <td>${fmt(row.spend)}</td>
+            <td>${fmt(row.avgDailySpend)}</td>
+            <td>${fmt(row.remainSpend)}</td>
+            <td>${fmt(row.avgRemain)}</td>
+          `;
+        } else {
+          tr.innerHTML = `
+            <td style="color:#706e6b;">${row.campaign}</td>
+            <td style="color:#706e6b;">${fmt(row.budget)}</td>
+            <td style="color:#706e6b;">${fmt(row.avgDailyBudget)}</td>
+            <td style="color:#706e6b;">${fmt(row.spend)}</td>
+            <td style="color:#706e6b;">${fmt(row.avgDailySpend)}</td>
+            <td style="color:#706e6b;">${fmt(row.remainSpend)}</td>
+            <td style="color:#706e6b;">${fmt(row.avgRemain)}</td>
+          `;
+        }
+        tbody.appendChild(tr);
+      });
+      const sep = document.createElement('tr');
+      sep.innerHTML = `<td colspan="8" style="padding:0;height:4px;background:#f3f2f2;border:none;"></td>`;
+      tbody.appendChild(sep);
+    });
+  }
+
+  if (!tbody.childElementCount) {
+    tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;padding:24px;color:#706e6b;">No data for current filters.</td></tr>`;
+  }
+}
+
+document.querySelectorAll('.data-table th[data-sort-key]').forEach(th => {
+  th.addEventListener('click', () => {
+    const key = th.dataset.sortKey;
+    sortDir = (sortKey === key && sortDir === 'asc') ? 'desc' : 'asc';
+    sortKey = key;
+    document.querySelectorAll('.data-table th').forEach(h => h.classList.remove('sort-asc', 'sort-desc'));
+    th.classList.add(sortDir === 'asc' ? 'sort-asc' : 'sort-desc');
+    renderTable(getFilteredData());
+  });
+});
+
+/* ── KPI animated value counter ──────────────────────── */
+function animateKPI(valId, target, subText, subId) {
+  const el = document.getElementById(valId);
+  if (!el) return;
+  if (subId) document.getElementById(subId).textContent = subText;
+  const start = parseFloat(el.textContent.replace(/[^0-9.]/g, '')) * (el.textContent.includes('M') ? 1e6 : el.textContent.includes('k') ? 1e3 : 1) || 0;
+  const duration = 420, t0 = performance.now();
+  (function step(now) {
+    const p = Math.min((now - t0) / duration, 1);
+    const eased = 1 - Math.pow(1 - p, 3);
+    el.textContent = fmtK(Math.round(start + (target - start) * eased));
+    if (p < 1) requestAnimationFrame(step);
+    else el.textContent = fmtK(target);
+  })(t0);
+}
+
+/* ── Feature 6: Sidebar tree toggle ─────────────────── */
+document.querySelectorAll('.nav-item[data-tree="toggle"]').forEach(item => {
+  item.addEventListener('click', () => {
+    const subtree = item.nextElementSibling;
+    if (!subtree || !subtree.classList.contains('nav-subtree')) return;
+    const hidden = subtree.classList.toggle('hidden');
+    const path = item.querySelector('.nav-chevron svg path');
+    if (path) path.setAttribute('d', hidden ? 'm9 18 6-6-6-6' : 'm6 9 6 6 6-6');
+  });
+});
+
+/* ── Tab switching ───────────────────────────────────── */
+document.querySelectorAll('.tab').forEach((tab, i) => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById('panel-budget').hidden   = (i !== 0);
+    document.getElementById('panel-activity').hidden = (i !== 1);
+  });
+});
+
+/* ── Initial render ──────────────────────────────────── */
+renderTable(getFilteredData());
+
+})(); /* end main IIFE */
+
+/* ── Activity Log ────────────────────────────────────── */
+(function() {
+
+  const ICONS = {
+    meta: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16" fill="none">
+      <path d="M15.6668 9.78797L14.9358 10.3423L14.2068 9.83464C14.2068 9.7813 14.2068 9.72464 14.2035 9.66797C14.2035 9.61464 14.2035 9.55797 14.2002 9.5013C14.1535 8.18797 13.8202 6.7813 13.1535 5.7513C12.6402 4.9613 11.9835 4.58464 11.2502 4.58464C10.4802 4.58464 9.8535 5.04464 9.16016 6.04464C9.14016 6.07464 9.11683 6.10464 9.09683 6.13797C9.0835 6.15464 9.0735 6.1713 9.06016 6.1913C9.02683 6.2413 8.99349 6.2913 8.96016 6.34464C8.66016 6.8113 8.34683 7.35464 8.00683 7.95464C7.97683 8.0113 7.9435 8.06797 7.9135 8.12464C7.9035 8.13797 7.8935 8.15464 7.88683 8.16797L7.81683 8.2913L7.4035 9.0213C6.4335 10.738 6.18683 11.1313 5.7035 11.7746C4.8535 12.9046 4.12683 13.3346 3.17016 13.3346C2.03683 13.3346 1.31683 12.8446 0.873496 12.1046C0.510163 11.5046 0.333496 10.7146 0.333496 9.81464L1.99016 9.8713C1.99016 10.458 2.11683 10.9046 2.28683 11.178C2.50683 11.5313 2.83016 11.668 3.16683 11.668C3.59683 11.668 3.99683 11.578 4.75683 10.5246C5.36683 9.6813 6.08683 8.5013 6.57016 7.75797L7.02683 7.0613L7.1235 6.90797L7.2235 6.75797L7.39016 6.5013C7.6435 6.11464 7.91683 5.70464 8.21016 5.3113C8.2435 5.26464 8.27683 5.21797 8.3135 5.1713C8.34683 5.12464 8.3835 5.07797 8.41683 5.03464C8.71683 4.6513 9.0335 4.29464 9.3735 4.0013C9.99016 3.46464 10.6535 3.16797 11.3235 3.16797C12.4468 3.16797 13.5168 3.81797 14.3368 5.03797C15.1735 6.28464 15.6102 7.83797 15.6602 9.45464C15.6635 9.50797 15.6635 9.56464 15.6635 9.6213C15.6668 9.67797 15.6668 9.7313 15.6668 9.78797Z" fill="#0081FB"/>
+      <path d="M1.63916 5.1533C2.39816 3.98497 3.49416 3.16797 4.75083 3.16797C5.47883 3.16797 6.20216 3.38297 6.95783 3.99897C7.78416 4.6723 8.66516 5.78097 9.76416 7.6083L10.1582 8.26397C11.1095 9.84597 11.6505 10.6596 11.9675 11.0436C12.3748 11.5366 12.6292 11.668 12.9998 11.668C13.9398 11.668 14.2055 10.8213 14.2055 9.8343L15.6665 9.78864C15.6665 10.8203 15.4628 11.5783 15.1162 12.177C14.7815 12.756 14.1288 13.3346 13.0308 13.3346C12.3482 13.3346 11.7435 13.1866 11.0748 12.557C10.5608 12.0736 9.95983 11.215 9.49749 10.4433L8.12216 8.1503C7.43216 6.99964 6.79916 6.1413 6.43283 5.75297C6.03883 5.33497 5.55216 4.83497 4.74383 4.83497C4.08949 4.83497 3.51416 5.28897 3.04916 5.98997L1.63916 5.1533Z" fill="url(#meta_g1)"/>
+      <path d="M4.75016 4.83464C4.09716 4.83464 3.5225 5.28864 3.0585 5.98964C2.40216 6.9803 2.00016 8.45564 2.00016 9.87264C2.00016 10.457 1.99916 10.8966 2.16683 11.168L0.886829 12.1056C0.524829 11.5036 0.333496 10.7346 0.333496 9.83464C0.333496 8.19797 0.785163 6.47097 1.6395 5.1533C2.3975 3.98497 3.5025 3.16797 4.75683 3.16797L4.75016 4.83464Z" fill="url(#meta_g2)"/>
+      <defs>
+        <linearGradient id="meta_g1" x1="14.1012" y1="8.2513" x2="4.51083" y2="8.2513" gradientUnits="userSpaceOnUse">
+          <stop stop-color="#0081FB"/><stop offset="0.995" stop-color="#0064E1"/>
+        </linearGradient>
+        <linearGradient id="meta_g2" x1="2.54516" y1="10.958" x2="2.54516" y2="4.33864" gradientUnits="userSpaceOnUse">
+          <stop stop-color="#0081FB"/><stop offset="0.995" stop-color="#0064E1"/>
+        </linearGradient>
+      </defs>
+    </svg>`,
+    google: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16">
+      <rect width="16" height="16" rx="2.2" fill="#f8f9fa" stroke="#e0e0e0" stroke-width="0.4"/>
+      <path d="M5.44438 2.0146C5.59902 1.57032 5.81166 1.16129 6.12739 0.829836C7.39033 -0.517132 9.47804 -0.178627 10.335 1.5139C10.9794 2.7974 11.6624 4.05268 12.3261 5.32208C13.4344 7.43068 14.5556 9.53929 15.651 11.6549C16.5724 13.425 15.5737 15.6606 13.7437 15.9638C12.6225 16.1472 11.5722 15.583 10.9923 14.4829C10.0193 12.6281 9.03988 10.7734 8.06691 8.92575C8.04757 8.88343 8.0218 8.84817 7.99603 8.81291C7.89293 8.72123 7.84782 8.58724 7.78339 8.46735C7.35167 7.6352 6.90706 6.81009 6.47535 5.98498C6.19827 5.44902 5.90831 4.9201 5.63124 4.38414C5.37994 3.90459 5.26396 3.38273 5.27684 2.83266C5.29618 2.55057 5.32839 2.26848 5.44438 2.0146Z" fill="#3C8BD9"/>
+      <path d="M5.44449 2.01562C5.3865 2.2695 5.33495 2.52338 5.32207 2.79137C5.30274 3.38375 5.43805 3.93382 5.70868 4.44863C6.41747 5.78149 7.12626 7.12141 7.82861 8.46132C7.89305 8.58121 7.94459 8.7011 8.00903 8.81393C7.62242 9.54736 7.2358 10.2737 6.84275 11.0072C6.30149 12.0297 5.76023 13.0593 5.21253 14.0819C5.18675 14.0819 5.18031 14.0678 5.17386 14.0467C5.16742 13.9902 5.18675 13.9409 5.19964 13.8845C5.46382 12.8266 5.24474 11.8887 4.58106 11.0847C4.17511 10.5981 3.65963 10.3231 3.06682 10.2314C2.29359 10.1115 1.61058 10.3302 0.998439 10.8591C0.888898 10.9507 0.818019 11.0847 0.689148 11.1553C0.663374 11.1553 0.650487 11.1412 0.644043 11.12C0.953334 10.5347 1.25618 9.94933 1.56547 9.364C2.8413 6.93805 4.11712 4.5121 5.39939 2.0932C5.41228 2.06499 5.43161 2.04383 5.44449 2.01562Z" fill="#FABC04"/>
+      <path d="M0.669987 11.1411C0.792415 11.0212 0.908399 10.8943 1.03727 10.7814C2.60306 9.42742 4.95495 10.4077 5.29646 12.5515C5.38023 13.0663 5.33512 13.56 5.19337 14.0537C5.18692 14.096 5.18048 14.1312 5.16759 14.1735C5.1096 14.2864 5.05805 14.4063 4.99362 14.5191C4.42014 15.5558 3.57603 16.0706 2.46774 15.993C1.19836 15.8943 0.199608 14.8506 0.0256316 13.4683C-0.0581347 12.7984 0.0642929 12.1707 0.380027 11.5924C0.444463 11.4655 0.521786 11.3527 0.592665 11.2257C0.624883 11.1975 0.611995 11.1411 0.669987 11.1411Z" fill="#34A852"/>
+    </svg>`,
+    linkedin: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16">
+      <path fill-rule="evenodd" clip-rule="evenodd" d="M1.77778 16H14.2222C15.2041 16 16 15.2041 16 14.2222V1.77778C16 0.795938 15.2041 0 14.2222 0H1.77778C0.795938 0 0 0.795938 0 1.77778V14.2222C0 15.2041 0.795938 16 1.77778 16Z" fill="#007EBB"/>
+      <path fill-rule="evenodd" clip-rule="evenodd" d="M13.7777 13.7782H11.4034V9.73424C11.4034 8.62549 10.9821 8.00589 10.1045 8.00589C9.14986 8.00589 8.65107 8.65068 8.65107 9.73424V13.7782H6.36291V6.07451H8.65107V7.1122C8.65107 7.1122 9.33907 5.83915 10.9738 5.83915C12.6079 5.83915 13.7777 6.83698 13.7777 8.9007V13.7782ZM3.63313 5.06577C2.85374 5.06577 2.22217 4.42925 2.22217 3.64421C2.22217 2.85918 2.85374 2.22266 3.63313 2.22266C4.41253 2.22266 5.04372 2.85918 5.04372 3.64421C5.04372 4.42925 4.41253 5.06577 3.63313 5.06577ZM2.45162 13.7782H4.83759V6.07451H2.45162V13.7782Z" fill="white"/>
+    </svg>`,
+  };
+
+  /* Full log — daysAgo used to filter by time period */
+  const LOG_ALL = [
+    {
+      daysAgo: 0, date: 'Today — Feb 24, 2026',
+      entries: [
+        { channel: 'google',   campaignName: 'Luxury Listings',   campaignId: 'Google Ads · Luxury Listings',   trigger: 'Auto-Pilot', time: '11:42am', before: 15000, after: 18500 },
+        { channel: 'meta',     campaignName: 'First-Time Buyers', campaignId: 'Meta Ads · First-Time Buyers',   trigger: 'Auto-Pilot', time: '9:15am',  before: 10000, after: 12000 },
+        { channel: 'linkedin', campaignName: 'New Developments',  campaignId: 'LinkedIn Ads · New Developments',trigger: 'manual',     time: '8:03am',  before: 8000,  after: 6500  },
+      ]
+    },
+    {
+      daysAgo: 1, date: 'Yesterday — Feb 23, 2026',
+      entries: [
+        { channel: 'google',   campaignName: 'Luxury Listings',   campaignId: 'Google Ads · Luxury Listings',     trigger: 'Auto-Pilot', time: '4:30pm',  before: 12000, after: 15000 },
+        { channel: 'linkedin', campaignName: 'First-Time Buyers', campaignId: 'LinkedIn Ads · First-Time Buyers', trigger: 'Auto-Pilot', time: '2:00pm',  before: 5000,  after: 5500  },
+        { channel: 'meta',     campaignName: 'Luxury Listings',   campaignId: 'Meta Ads · Luxury Listings',       trigger: 'manual',     time: '10:20am', before: 20000, after: 17000 },
+      ]
+    },
+    {
+      daysAgo: 2, date: 'Feb 22, 2026',
+      entries: [
+        { channel: 'meta',   campaignName: 'New Developments',  campaignId: 'Meta Ads · New Developments',    trigger: 'Auto-Pilot', time: '3:15pm',  before: 7500,  after: 9000  },
+        { channel: 'google', campaignName: 'First-Time Buyers', campaignId: 'Google Ads · First-Time Buyers', trigger: 'manual',     time: '11:00am', before: 13000, after: 11500 },
+      ]
+    },
+    {
+      daysAgo: 3, date: 'Feb 21, 2026',
+      entries: [
+        { channel: 'linkedin', campaignName: 'Luxury Listings',   campaignId: 'LinkedIn Ads · Luxury Listings',  trigger: 'Auto-Pilot', time: '2:45pm', before: 9500, after: 11000 },
+        { channel: 'meta',     campaignName: 'First-Time Buyers', campaignId: 'Meta Ads · First-Time Buyers',    trigger: 'Auto-Pilot', time: '9:30am', before: 8000, after: 9500  },
+      ]
+    },
+    {
+      daysAgo: 4, date: 'Feb 20, 2026',
+      entries: [
+        { channel: 'linkedin', campaignName: 'New Developments',  campaignId: 'LinkedIn Ads · New Developments', trigger: 'Auto-Pilot', time: '3:00pm', before: 9000, after: 10500 },
+        { channel: 'google',   campaignName: 'First-Time Buyers', campaignId: 'Google Ads · First-Time Buyers',  trigger: 'manual',     time: '9:45am', before: 6000, after: 5000  },
+      ]
+    },
+    {
+      daysAgo: 5, date: 'Feb 19, 2026',
+      entries: [
+        { channel: 'google', campaignName: 'New Developments', campaignId: 'Google Ads · New Developments', trigger: 'Auto-Pilot', time: '1:20pm', before: 11000, after: 13500 },
+      ]
+    },
+    {
+      daysAgo: 6, date: 'Feb 18, 2026',
+      entries: [
+        { channel: 'meta',     campaignName: 'Luxury Listings',   campaignId: 'Meta Ads · Luxury Listings',       trigger: 'manual',     time: '4:00pm',  before: 18000, after: 16000 },
+        { channel: 'linkedin', campaignName: 'First-Time Buyers', campaignId: 'LinkedIn Ads · First-Time Buyers', trigger: 'Auto-Pilot', time: '10:15am', before: 6500,  after: 7500  },
+      ]
+    },
+    /* 8–29 days ago — visible in Last 30 days */
+    {
+      daysAgo: 9, date: 'Feb 15, 2026',
+      entries: [
+        { channel: 'google', campaignName: 'Luxury Listings',  campaignId: 'Google Ads · Luxury Listings', trigger: 'Auto-Pilot', time: '2:10pm',  before: 14000, after: 16000 },
+        { channel: 'meta',   campaignName: 'New Developments', campaignId: 'Meta Ads · New Developments',  trigger: 'manual',     time: '11:30am', before: 9000,  after: 8000  },
+      ]
+    },
+    {
+      daysAgo: 14, date: 'Feb 10, 2026',
+      entries: [
+        { channel: 'linkedin', campaignName: 'Luxury Listings',   campaignId: 'LinkedIn Ads · Luxury Listings',  trigger: 'Auto-Pilot', time: '3:30pm', before: 8000,  after: 9500  },
+        { channel: 'google',   campaignName: 'New Developments',  campaignId: 'Google Ads · New Developments',   trigger: 'Auto-Pilot', time: '10:00am',before: 10000, after: 12000 },
+        { channel: 'meta',     campaignName: 'First-Time Buyers', campaignId: 'Meta Ads · First-Time Buyers',    trigger: 'manual',     time: '8:45am', before: 11000, after: 9500  },
+      ]
+    },
+    {
+      daysAgo: 19, date: 'Feb 5, 2026',
+      entries: [
+        { channel: 'google',   campaignName: 'First-Time Buyers', campaignId: 'Google Ads · First-Time Buyers',  trigger: 'Auto-Pilot', time: '1:00pm', before: 9000, after: 11000 },
+        { channel: 'linkedin', campaignName: 'New Developments',  campaignId: 'LinkedIn Ads · New Developments', trigger: 'manual',     time: '9:15am', before: 7500, after: 6500  },
+      ]
+    },
+    {
+      daysAgo: 24, date: 'Jan 31, 2026',
+      entries: [
+        { channel: 'meta',   campaignName: 'Luxury Listings',  campaignId: 'Meta Ads · Luxury Listings',   trigger: 'Auto-Pilot', time: '4:45pm', before: 16000, after: 18000 },
+        { channel: 'google', campaignName: 'New Developments', campaignId: 'Google Ads · New Developments', trigger: 'Auto-Pilot', time: '2:30pm', before: 12000, after: 14000 },
+      ]
+    },
+    {
+      daysAgo: 29, date: 'Jan 26, 2026',
+      entries: [
+        { channel: 'linkedin', campaignName: 'First-Time Buyers', campaignId: 'LinkedIn Ads · First-Time Buyers', trigger: 'manual', time: '11:45am', before: 5000, after: 4500 },
+      ]
+    },
+    /* 30–89 days ago — visible in Last 90 days only */
+    {
+      daysAgo: 35, date: 'Jan 20, 2026',
+      entries: [
+        { channel: 'google', campaignName: 'Luxury Listings',  campaignId: 'Google Ads · Luxury Listings', trigger: 'Auto-Pilot', time: '3:00pm',  before: 13000, after: 15500 },
+        { channel: 'meta',   campaignName: 'New Developments', campaignId: 'Meta Ads · New Developments',  trigger: 'Auto-Pilot', time: '10:30am', before: 8500,  after: 10000 },
+      ]
+    },
+    {
+      daysAgo: 44, date: 'Jan 11, 2026',
+      entries: [
+        { channel: 'linkedin', campaignName: 'Luxury Listings',   campaignId: 'LinkedIn Ads · Luxury Listings',  trigger: 'manual',     time: '2:15pm', before: 10000, after: 8500 },
+        { channel: 'google',   campaignName: 'First-Time Buyers', campaignId: 'Google Ads · First-Time Buyers',  trigger: 'Auto-Pilot', time: '9:00am', before: 7000,  after: 8500 },
+      ]
+    },
+    {
+      daysAgo: 55, date: 'Dec 31, 2025',
+      entries: [
+        { channel: 'meta',   campaignName: 'First-Time Buyers', campaignId: 'Meta Ads · First-Time Buyers', trigger: 'Auto-Pilot', time: '11:00am', before: 9500,  after: 11500 },
+        { channel: 'google', campaignName: 'Luxury Listings',   campaignId: 'Google Ads · Luxury Listings', trigger: 'manual',     time: '8:30am',  before: 14000, after: 12000 },
+      ]
+    },
+    {
+      daysAgo: 68, date: 'Dec 18, 2025',
+      entries: [
+        { channel: 'linkedin', campaignName: 'New Developments',  campaignId: 'LinkedIn Ads · New Developments', trigger: 'Auto-Pilot', time: '3:45pm',  before: 6000,  after: 7500  },
+        { channel: 'meta',     campaignName: 'Luxury Listings',   campaignId: 'Meta Ads · Luxury Listings',      trigger: 'Auto-Pilot', time: '1:00pm',  before: 17000, after: 19500 },
+        { channel: 'google',   campaignName: 'New Developments',  campaignId: 'Google Ads · New Developments',   trigger: 'manual',     time: '10:00am', before: 11000, after: 9500  },
+      ]
+    },
+    {
+      daysAgo: 82, date: 'Dec 4, 2025',
+      entries: [
+        { channel: 'google',   campaignName: 'First-Time Buyers', campaignId: 'Google Ads · First-Time Buyers',  trigger: 'Auto-Pilot', time: '2:00pm', before: 8000, after: 9500 },
+        { channel: 'linkedin', campaignName: 'Luxury Listings',   campaignId: 'LinkedIn Ads · Luxury Listings',  trigger: 'manual',     time: '9:30am', before: 9000, after: 7500 },
+      ]
+    },
+  ];
+
+  const fmtAL = n => '$' + n.toLocaleString();
+
+  function deltaHtml(before, after) {
+    const diff = after - before;
+    const cls  = diff >= 0 ? 'up' : 'down';
+    const sign = diff >= 0 ? '+' : '−';
+    const icon = diff >= 0
+      ? `<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>`
+      : `<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12l7 7 7-7"/></svg>`;
+    return `<span class="al-delta ${cls}">${icon} ${sign}${fmtAL(Math.abs(diff))}</span>`;
+  }
+
+  function triggerHtml(trigger) {
+    const cls   = trigger === 'manual' ? 'manual' : 'autopilot';
+    const label = trigger === 'manual' ? 'Manual' : 'Auto-Pilot';
+    return `<span class="al-trigger-badge ${cls}">${label}</span>`;
+  }
+
+  function renderActivityLog(maxDays, channelFilter, campaignFilter) {
+    maxDays        = maxDays        || 7;
+    channelFilter  = channelFilter  || 'all';
+    campaignFilter = campaignFilter || 'all';
+
+    const root = document.getElementById('activityLogRoot');
+    if (!root) return;
+
+    const filtered = LOG_ALL
+      .filter(g => g.daysAgo < maxDays)
+      .map(g => ({
+        ...g,
+        entries: g.entries.filter(e =>
+          (channelFilter  === 'all' || e.channel      === channelFilter) &&
+          (campaignFilter === 'all' || e.campaignName === campaignFilter)
+        )
+      }))
+      .filter(g => g.entries.length > 0);
+
+    if (!filtered.length) {
+      root.innerHTML = `<div class="al-wrap"><div style="padding:32px;text-align:center;color:#706e6b;">No changes in the selected period.</div></div>`;
+      return;
+    }
+
+    const totalChanges = filtered.reduce((n, g) => n + g.entries.length, 0);
+    let html = `<div class="al-wrap"><div class="al-toolbar"><span class="al-toolbar-title">Activity Log</span><span class="al-toolbar-meta">${totalChanges} change${totalChanges !== 1 ? 's' : ''}</span></div><div id="alGroups">`;
+
+    filtered.forEach(group => {
+      html += `
+        <div class="al-date-group">
+          <div class="al-date-header">
+            <span class="al-date-label">${group.date}</span>
+            <span class="al-date-count">${group.entries.length} change${group.entries.length !== 1 ? 's' : ''}</span>
+          </div>`;
+
+      group.entries.forEach(e => {
+        html += `
+          <div class="al-row" data-channel="${e.channel}">
+            <div class="al-icon">${ICONS[e.channel]}</div>
+            <div class="al-campaign">
+              <span class="al-campaign-name">${e.campaignName}</span>
+              <div class="al-campaign-meta">
+                <span>${e.campaignId}</span>
+                ${triggerHtml(e.trigger)}
+              </div>
+            </div>
+            <div class="al-budget-change">
+              <span class="al-budget-val prev">${fmtAL(e.before)}</span>
+                <span class="al-budget-arrow"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+                <span class="al-budget-val">${fmtAL(e.after)}</span>
+              ${deltaHtml(e.before, e.after)}
+            </div>
+            <div class="al-time">${e.time}</div>
+          </div>`;
+      });
+
+      html += `</div>`;
+    });
+
+    html += `</div></div>`;
+    root.innerHTML = html;
+  }
+
+  window.applyActivityFilters = function() {
+    const maxDays  = parseInt(document.getElementById('al-time-filter').value)  || 7;
+    const channel  = document.getElementById('al-channel-filter').value  || 'all';
+    const campaign = document.getElementById('al-campaign-filter').value || 'all';
+    renderActivityLog(maxDays, channel, campaign);
+  };
+
+  /* legacy shim so inline onchange still works */
+  window.filterActivityLog = window.applyActivityFilters;
+
+  /* initial render — last 7 days */
+  renderActivityLog(7, 'all', 'all');
+
+})();
+
+</script>
+
+</body>
+</html>
